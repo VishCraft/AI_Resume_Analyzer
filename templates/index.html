@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AI Resume Analyzer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+  </head>
+  <body class="bg">
+    <div class="overlay"></div>
+    <div class="page-container">
+      <header class="hero">
+        <h1>AI Resume Analyzer</h1>
+        <p>
+          Upload your resume and optionally a job description. Get ATS score,
+          role suggestions, match score, and AI-powered improvement tips.
+        </p>
+      </header>
+
+      <main class="card glass">
+        {% with messages = get_flashed_messages() %} {% if messages %}
+        <div class="flash-container">
+          {% for message in messages %}
+          <div class="flash">{{ message }}</div>
+          {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
+
+        <form
+          method="POST"
+          enctype="multipart/form-data"
+          class="form-grid wide-form"
+          id="resumeForm"
+        >
+          <div class="form-section wide-section">
+            <h2>Upload Resume</h2>
+            <p class="hint">Supported formats: PDF, DOCX only</p>
+            <label class="file-label" id="resumeLabel">
+              <span id="resumeLabelText">Select your resume</span>
+              <input
+                type="file"
+                name="resume_file"
+                id="resumeInput"
+                required
+                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                onchange="handleResumeUpload(event)"
+              />
+              <span
+                id="resumeStatus"
+                style="
+                  display: none;
+                  color: var(--accent-strong);
+                  font-size: 1.1em;
+                  margin-left: 10px;
+                "
+                >✔ Resume uploaded</span
+              >
+              <button
+                type="button"
+                id="deleteResumeBtn"
+                style="
+                  display: none;
+                  margin-left: 10px;
+                  background: var(--danger);
+                  color: white;
+                  border: none;
+                  border-radius: 6px;
+                  padding: 4px 10px;
+                  cursor: pointer;
+                "
+                onclick="deleteResume()"
+              >
+                Delete
+              </button>
+            </label>
+            <div
+              id="resumeError"
+              style="
+                color: var(--danger);
+                font-size: 0.98em;
+                margin-top: 8px;
+                display: none;
+              "
+            >
+              Wrong file format uploaded. Please upload a PDF or DOCX file only.
+            </div>
+            <div
+              id="resumePlaceholder"
+              style="
+                color: var(--text-muted);
+                font-size: 0.95em;
+                margin-top: 6px;
+              "
+            >
+              Please upload a PDF or Word (DOCX) resume only.
+            </div>
+          </div>
+
+          <div class="form-section wide-section">
+            <h2>Analysis</h2>
+            <textarea
+              name="analysis_box"
+              rows="14"
+              class="tall-textarea"
+              placeholder="Analysis will appear here..."
+              readonly
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-btn">
+              Analyze Resume with AI
+            </button>
+          </div>
+        </form>
+
+        <script>
+          function handleResumeUpload(e) {
+            const fileInput = document.getElementById("resumeInput");
+            const status = document.getElementById("resumeStatus");
+            const deleteBtn = document.getElementById("deleteResumeBtn");
+            const errorMsg = document.getElementById("resumeError");
+            const placeholder = document.getElementById("resumePlaceholder");
+            if (fileInput.files.length > 0) {
+              const file = fileInput.files[0];
+              const allowedTypes = [
+                "application/pdf",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "application/msword",
+                ".pdf",
+                ".docx",
+              ];
+              const fileName = file.name.toLowerCase();
+              const isPDF = fileName.endsWith(".pdf");
+              const isDOCX = fileName.endsWith(".docx");
+              if (!(isPDF || isDOCX)) {
+                errorMsg.style.display = "block";
+                status.style.display = "none";
+                deleteBtn.style.display = "inline";
+                placeholder.style.display = "none";
+                document.getElementById("resumeLabelText").textContent =
+                  "Select your resume";
+                fileInput.value = "";
+                return;
+              } else {
+                errorMsg.style.display = "none";
+                status.style.display = "inline";
+                deleteBtn.style.display = "inline";
+                placeholder.style.display = "none";
+                document.getElementById("resumeLabelText").textContent =
+                  file.name;
+              }
+            } else {
+              errorMsg.style.display = "none";
+              status.style.display = "none";
+              deleteBtn.style.display = "none";
+              placeholder.style.display = "block";
+              document.getElementById("resumeLabelText").textContent =
+                "Select your resume";
+            }
+          }
+          function deleteResume() {
+            const fileInput = document.getElementById("resumeInput");
+            fileInput.value = "";
+            document.getElementById("resumeStatus").style.display = "none";
+            document.getElementById("deleteResumeBtn").style.display = "none";
+            document.getElementById("resumeError").style.display = "none";
+            document.getElementById("resumePlaceholder").style.display =
+              "block";
+            document.getElementById("resumeLabelText").textContent =
+              "Select your resume";
+          }
+        </script>
+      </main>
+
+      <footer class="footer"></footer>
+    </div>
+  </body>
+</html>

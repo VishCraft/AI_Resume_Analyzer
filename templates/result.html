@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Resume Analysis Result</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="bg">
+    <div class="overlay"></div>
+    <div class="page-container">
+        <header class="hero">
+            <h1>Analysis for: {{ resume_filename }}</h1>
+            <p>Your AI-powered resume insights, ATS score, match score, and role suggestions.</p>
+        </header>
+
+        <main class="result-grid">
+            <section class="card glass">
+                <h2>ATS Overview</h2>
+                <div class="score-circle">
+                    <span class="score-value">{{ ats_score }}</span>
+                    <span class="score-label">ATS Score</span>
+                </div>
+                <ul class="list">
+                    {% for item in ats_feedback %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <section class="card glass">
+                <h2>Role Suggestions</h2>
+                {% if role_suggestions %}
+                    <ul class="badge-list">
+                        {% for r in role_suggestions %}
+                            <li class="badge">
+                                <span>{{ r.role }}</span>
+                                <span class="badge-score">{{ r.confidence }}%</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="hint">No strong role patterns detected. Consider emphasizing specific tech stacks and responsibilities.</p>
+                {% endif %}
+            </section>
+
+            <section class="card glass">
+                <h2>Job Match (if description provided)</h2>
+                {% if match_score is not none %}
+                    <div class="score-circle small">
+                        <span class="score-value">{{ match_score }}</span>
+                        <span class="score-label">Match Score</span>
+                    </div>
+                    {% if missing_keywords %}
+                        <h3>Potential Missing or Under-emphasized Skills</h3>
+                        <ul class="tag-list">
+                            {% for kw in missing_keywords %}
+                                <li class="tag">{{ kw }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="hint">Your resume already covers most of the skills it mentions.</p>
+                    {% endif %}
+                {% else %}
+                    <p class="hint">No job description provided. Go back and paste one to see a match score and missing keywords.</p>
+                {% endif %}
+            </section>
+
+            <section class="card glass wide">
+                <h2>Parsed Resume Highlights</h2>
+                <div class="pill-row">
+                    <div class="pill">
+                        <span class="pill-label">Seniority</span>
+                        <span class="pill-value">{{ parsed.seniority }}</span>
+                    </div>
+                    <div class="pill">
+                        <span class="pill-label">Years of Experience</span>
+                        <span class="pill-value">{{ parsed.years_of_experience or 'Not detected' }}</span>
+                    </div>
+                </div>
+
+                <div class="chip-group">
+                    <h3>Tech Skills</h3>
+                    {% if parsed.tech_skills %}
+                        <div class="chips">
+                            {% for s in parsed.tech_skills %}
+                                <span class="chip">{{ s }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="hint">No known tech skills matched our dictionary. Consider using standard skill names.</p>
+                    {% endif %}
+                </div>
+
+                <div class="chip-group">
+                    <h3>Soft Skills</h3>
+                    {% if parsed.soft_skills %}
+                        <div class="chips">
+                            {% for s in parsed.soft_skills %}
+                                <span class="chip soft">{{ s }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="hint">Soft skills not explicitly detected. Consider adding a dedicated skills section.</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="card glass full">
+                <h2>AI Insights</h2>
+                {% if ai_insights.summary_and_recs %}
+                    <pre class="ai-block">{{ ai_insights.summary_and_recs }}</pre>
+                {% else %}
+                    <p class="hint">No AI insights available.</p>
+                {% endif %}
+            </section>
+        </main>
+
+        <footer class="footer">
+            <a href="{{ url_for('index') }}" class="link-btn">Analyze another resume</a>
+        </footer>
+    </div>
+</body>
+</html>
