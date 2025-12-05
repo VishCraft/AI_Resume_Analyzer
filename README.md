@@ -2,6 +2,9 @@
 
 A modern web app to analyze resumes using AI, built with Flask and Python. Upload your resume (PDF or DOCX), and get instant feedback and analysis.
 
+<img width="2940" height="1290" alt="image" src="https://github.com/user-attachments/assets/f23e95b2-4e75-42cb-be6c-a0f35adf3066" />
+
+
 ## Features
 
 - Upload resume (**PDF, DOCX only**)
