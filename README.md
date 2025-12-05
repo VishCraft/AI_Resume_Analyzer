@@ -32,17 +32,24 @@ A modern web app to analyze resumes using AI, built with Flask and Python. Uploa
    pip install -r requirements.txt
    ```
 
-4. **Set up environment variables:**
+4. **Create a `.env` file and add your OpenAI API key:**
 
-   - Create a `.env` file in the project root:
+   - Go to [OpenAI API Keys](https://platform.openai.com/account/api-keys) and log in or sign up.
+   - Click "Create new secret key" and copy your API key (starts with `sk-`).
+   - In the project root, create a file named `.env` and add this line:
+
      ```env
-     OPENAI_API_KEY=your_openai_api_key_here
+     OPENAI_API_KEY=sk-...your-key-here...
      ```
 
+   - **Do not share your API key or commit `.env` to git.**
+
 5. **Run the app:**
+
    ```bash
    python app.py
    ```
+
    The app will be available at [http://127.0.0.1:5000](http://127.0.0.1:5000)
 
 ## Notes
@@ -50,6 +57,7 @@ A modern web app to analyze resumes using AI, built with Flask and Python. Uploa
 - You need an OpenAI API key with sufficient quota to use the AI features.
 - Only PDF and DOCX files are accepted for upload.
 - For production, use a WSGI server (e.g., gunicorn) instead of Flask's built-in server.
+- The `.env` file is ignored by git for security.
 
 ## Project Structure
 
